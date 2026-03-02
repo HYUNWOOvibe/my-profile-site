@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>최현우 — 영상감독 & 바이브코더</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#0d0d0d',
+            surface: '#111111',
+            border: '#1e1e1e',
+          },
+          animation: {
+            'blob': 'blob 7s infinite',
+            'float': 'float 3s ease-in-out infinite',
+            'gradient': 'gradient 4s ease infinite',
+          },
+          keyframes: {
+            blob: {
+              '0%': { transform: 'translate(0px, 0px) scale(1)' },
+              '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+              '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+              '100%': { transform: 'translate(0px, 0px) scale(1)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            gradient: {
+              '0%, 100%': { backgroundPosition: '0% 50%' },
+              '50%': { backgroundPosition: '100% 50%' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: #0d0d0d;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0d0d0d; }
+    ::-webkit-scrollbar-thumb { background: #f97316; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #fb923c; }
+
+    /* 그라데이션 텍스트 (보조 용도로만 유지) */
+    .gradient-text {
+      background: linear-gradient(135deg, #f97316, #fb923c, #f97316);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradient 4s ease infinite;
+    }
+
+    /* 글래스카드 */
+    .glass-card {
+      background: rgba(17, 17, 17, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(249, 115, 22, 0.12);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(249, 115, 22, 0.35);
+      box-shadow: 0 20px 40px rgba(249, 115, 22, 0.1);
+    }
+
+    /* 스크롤 리빌 */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 그리드 오버레이 — 45° 다이아몬드 패턴 */
+    .grid-overlay {
+      background-image:
+        linear-gradient(45deg, rgba(249, 115, 22, 0.04) 1px, transparent 1px),
+        linear-gradient(-45deg, rgba(249, 115, 22, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* 타이프라이터 커서 */
+    #typewriter::after {
+      content: '|';
+      color: #f97316;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* 배지 */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    /* 섹션 번호 라인 */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section-label span {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f97316;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(249,115,22,0.4), transparent);
+      max-width: 200px;
+    }
+
+    /* 프로젝트 카드 썸네일 오버레이 */
+    .project-thumb:hover .thumb-overlay { opacity: 1; }
+    .thumb-overlay { transition: opacity 0.3s ease; }
+
+    /* 버튼 공통 — pill 형태 */
+    .btn-primary {
+      background: #f97316;
+      color: white;
+      padding: 12px 28px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-block;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary:hover {
+      background: #ea6c0a;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #94a3b8;
+      padding: 11px 28px;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid rgba(241, 245, 249, 0.25);
+      transition: border-color 0.2s, color 0.2s, transform 0.2s;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .btn-outline:hover {
+      border-color: rgba(241, 245, 249, 0.6);
+      color: #f1f5f9;
+      transform: translateY(-1px);
+    }
+
+    /* 필터 탭 */
+    .filter-tab {
+      padding: 8px 20px;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      color: #94a3b8;
+    }
+    .filter-tab:hover { color: #f1f5f9; }
+    .filter-tab.active {
+      background: rgba(249, 115, 22, 0.15);
+      border-color: rgba(249, 115, 22, 0.4);
+      color: #fdba74;
+    }
+
+    /* 통계 카드 숫자 */
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f97316, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    /* 스킬 카드 아이콘 */
+    .skill-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+
+    /* Nav 링크 — pill 테두리 */
+    .nav-link {
+      position: relative;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #94a3b8;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .nav-link:hover {
+      color: #f1f5f9;
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .nav-link.active {
+      color: #fdba74;
+      border-color: rgba(249, 115, 22, 0.3);
+      background: rgba(249, 115, 22, 0.08);
+    }
+
+    /* 스크롤 인디케이터 */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+    .scroll-indicator { animation: bounce 2s infinite; }
+  </style>
+</head>
+
+<body class="bg-[#0d0d0d]">
+
+  <!-- ============================
+       NAV BAR
+       ============================ -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <!-- 로고 -->
+      <a href="#hero" class="text-lg font-bold gradient-text select-none">HW.</a>
+
+      <!-- 데스크톱 링크 -->
+      <div class="hidden md:flex items-center gap-2">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </div>
+
+      <!-- 데스크톱 CTA -->
+      <div class="hidden md:block">
+        <a href="#contact" class="btn-primary text-sm py-2 px-5">연락하기</a>
+      </div>
+
+      <!-- 햄버거 (모바일) -->
+      <button id="hamburger" class="md:hidden flex flex-col gap-1.5 p-1" aria-label="메뉴 열기">
+        <span class="hamburger-line block w-6 h-0.5 bg-slate-400 transition-all duration-300 origin-center"></span>
+        <span class="hamburger-line block w-6 h-0.5 bg-slate-400 transition-all duration-300 origin-center"></span>
+        <span class="hamburger-line block w-6 h-0.5 bg-slate-400 transition-all duration-300 origin-center"></span>
+      </button>
+    </div>
+
+    <!-- 모바일 메뉴 -->
+    <div id="mobile-menu" class="md:hidden hidden px-6 pb-4 border-t border-[#1e1e1e]">
+      <div class="flex flex-col gap-4 pt-4">
+        <a href="#about" class="mobile-nav-link text-slate-400 hover:text-white transition-colors">About</a>
+        <a href="#skills" class="mobile-nav-link text-slate-400 hover:text-white transition-colors">Skills</a>
+        <a href="#projects" class="mobile-nav-link text-slate-400 hover:text-white transition-colors">Projects</a>
+        <a href="#contact" class="mobile-nav-link text-slate-400 hover:text-white transition-colors">Contact</a>
+        <a href="#contact" class="btn-primary text-center mt-2">연락하기</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================
+       HERO SECTION
+       ============================ -->
+  <section id="hero" class="min-h-screen relative flex items-center justify-center grid-overlay overflow-hidden">
+
+    <!-- 배경 — 단일 오렌지 글로우 (우상단) + 비넷 -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <div style="position:absolute; top:-120px; right:-120px; width:600px; height:600px;
+        border-radius:50%;
+        background: radial-gradient(circle, rgba(249,115,22,0.18) 0%, rgba(251,146,60,0.06) 50%, transparent 70%);
+        filter: blur(60px);"></div>
+      <div style="position:absolute; inset:0;
+        background: radial-gradient(ellipse at center, transparent 40%, rgba(13,13,13,0.7) 100%);"></div>
+    </div>
+
+    <!-- Hero 콘텐츠 -->
+    <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
+      <!-- 배지 -->
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-8"
+           style="background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.3); color: #fdba74;">
+        <span>⚡</span>
+        홈쇼핑 영상감독 &amp; 바이브코더
+      </div>
+
+      <!-- 2줄 임팩트 헤딩 -->
+      <h1 class="text-6xl sm:text-7xl lg:text-[6rem] font-black mb-6 tracking-tight leading-[1.05] text-white">
+        영상감독<br/>
+        <span style="color: #f97316;">&</span> 바이브코더
+      </h1>
+
+      <!-- 영문 이름 -->
+      <p class="text-slate-500 text-lg font-light mb-6 tracking-widest uppercase">Choi Hyunwoo</p>
+
+      <!-- 타이프라이터 소개문 -->
+      <p class="text-slate-300 text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed min-h-[3rem]">
+        <span id="typewriter"></span>
+      </p>
+
+      <!-- CTA 버튼 -->
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#projects" class="btn-primary">프로젝트 보기</a>
+        <a href="#contact" class="btn-outline">연락하기</a>
+      </div>
+
+      <!-- 소셜 프루프 행 -->
+      <div class="mt-14 pt-10 border-t border-[#1e1e1e]">
+        <p class="text-slate-600 text-xs uppercase tracking-widest mb-5 font-medium">경력 하이라이트</p>
+        <div class="flex flex-wrap justify-center gap-8 sm:gap-12">
+          <div class="text-center">
+            <span class="text-2xl font-black text-white">8+</span><br/>
+            <span class="text-slate-500 text-xs">년 경력</span>
+          </div>
+          <div class="text-slate-700 self-center">·</div>
+          <div class="text-center">
+            <span class="text-2xl font-black text-white">1000+</span><br/>
+            <span class="text-slate-500 text-xs">생방송</span>
+          </div>
+          <div class="text-slate-700 self-center">·</div>
+          <div class="text-center">
+            <span class="text-2xl font-black" style="color:#f97316;">Hybrid</span><br/>
+            <span class="text-slate-500 text-xs">Director &amp; Coder</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 스크롤 인디케이터 -->
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 scroll-indicator flex flex-col items-center gap-2 text-slate-600 text-xs">
+      <span>scroll</span>
+      <svg width="16" height="24" viewBox="0 0 16 24" fill="none">
+        <rect x="6" y="3" width="4" height="8" rx="2" fill="#f97316" opacity="0.6"/>
+        <rect x="0.5" y="0.5" width="15" height="23" rx="7.5" stroke="#f97316" stroke-opacity="0.3"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============================
+       ABOUT SECTION
+       ============================ -->
+  <section id="about" class="py-24 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal section-label">
+        <span>01. About</span>
+      </div>
+      <h2 class="reveal text-3xl sm:text-4xl font-bold text-slate-100 mb-4">영상과 코드 사이,<br/><span class="gradient-text">그 경계를 넘나드는 사람</span></h2>
+
+      <div class="mt-12 grid md:grid-cols-2 gap-12 items-start">
+        <!-- 텍스트 -->
+        <div class="reveal space-y-5 text-slate-400 leading-relaxed">
+          <p>
+            8년간 홈쇼핑 방송에서 영상감독으로 일하며 수백 번의 생방송을
+            리드해왔습니다. 스튜디오의 긴장감과 라이브 환경의 즉흥성은
+            저를 문제 해결사로 단련시켰습니다.
+          </p>
+          <p>
+            어느 날부터 코딩이 새로운 카메라처럼 느껴졌습니다. 직접 도구를 만들고,
+            반복 작업을 자동화하고, 아이디어를 즉시 구현하는 바이브코딩이
+            저의 두 번째 언어가 되었습니다. 또한 영상과 코드를 연결하는 중간 역할을 하고 있습니다.
+          </p>
+          <p>
+            카메라 뒤에서 그림을 설계하듯, 코드로도 경험을 설계합니다.
+            영상과 기술이 만나는 곳, 그곳이 제가 있는 자리입니다.
+          </p>
+        </div>
+
+        <!-- 통계 카드 -->
+        <div class="reveal grid grid-cols-1 gap-4">
+          <!-- 경력 -->
+          <div class="glass-card rounded-xl p-6 flex items-center gap-6">
+            <div class="skill-icon" style="background: rgba(249,115,22,0.15);">📽️</div>
+            <div>
+              <div class="stat-number">8+</div>
+              <p class="text-slate-400 text-sm mt-1">년간 홈쇼핑 영상감독 경력</p>
+            </div>
+          </div>
+          <!-- 생방송 -->
+          <div class="glass-card rounded-xl p-6 flex items-center gap-6">
+            <div class="skill-icon" style="background: rgba(251,146,60,0.15);">📡</div>
+            <div>
+              <div class="stat-number">1000+</div>
+              <p class="text-slate-400 text-sm mt-1">회 이상의 생방송 영상 운영</p>
+            </div>
+          </div>
+          <!-- 바이브코더 -->
+          <div class="glass-card rounded-xl p-6 flex items-center gap-6">
+            <div class="skill-icon" style="background: rgba(245,158,11,0.15);">⚡</div>
+            <div>
+              <div class="text-2xl font-bold" style="color: #f97316;">Hybrid</div>
+              <p class="text-slate-400 text-sm mt-1">Director &amp; Vibe Coder</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SKILLS SECTION
+       ============================ -->
+  <section id="skills" class="py-24 px-6" style="background: rgba(17,17,17,0.5);">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal section-label">
+        <span>02. Skills</span>
+      </div>
+      <h2 class="reveal text-3xl sm:text-4xl font-bold text-slate-100 mb-4">
+        무기가 된 전문성
+      </h2>
+      <p class="reveal text-slate-400 mb-12 max-w-lg">
+        방송 현장에서 갈고닦은 기술과 코딩으로 확장한 능력이 교차하는 영역입니다.
+      </p>
+
+      <div class="grid md:grid-cols-3 gap-6">
+
+        <!-- 스킬 카드 1: 방송시스템 -->
+        <div class="reveal glass-card rounded-2xl p-8">
+          <div class="skill-icon" style="background: rgba(249,115,22,0.15); font-size: 1.6rem;">🎛️</div>
+          <h3 class="text-lg font-bold text-slate-100 mb-3">방송 시스템 관리</h3>
+          <p class="text-slate-400 text-sm leading-relaxed mb-5">
+            스위처, CG 시스템, 카메라 제어 등 방송 인프라 전반을 운영하고 관리합니다.
+            장비 트러블슈팅과 빠른 판단이 강점입니다.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge" style="background: rgba(249,115,22,0.15); color: #fdba74;">스위칭</span>
+            <span class="badge" style="background: rgba(249,115,22,0.15); color: #fdba74;">CG 운용</span>
+            <span class="badge" style="background: rgba(249,115,22,0.15); color: #fdba74;">카메라 제어</span>
+            <span class="badge" style="background: rgba(249,115,22,0.15); color: #fdba74;">장비 관리</span>
+          </div>
+        </div>
+
+        <!-- 스킬 카드 2: 생방송 -->
+        <div class="reveal glass-card rounded-2xl p-8" style="transition-delay: 0.1s;">
+          <div class="skill-icon" style="background: rgba(251,146,60,0.15); font-size: 1.6rem;">📺</div>
+          <h3 class="text-lg font-bold text-slate-100 mb-3">생방송 영상 운영</h3>
+          <p class="text-slate-400 text-sm leading-relaxed mb-5">
+            1000회 이상의 홈쇼핑 생방송을 현장에서 총괄했습니다.
+            압박적인 환경에서의 집중력과 팀 커뮤니케이션이 핵심 역량입니다.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge" style="background: rgba(251,146,60,0.15); color: #fed7aa;">라이브 디렉팅</span>
+            <span class="badge" style="background: rgba(251,146,60,0.15); color: #fed7aa;">송출 관리</span>
+            <span class="badge" style="background: rgba(251,146,60,0.15); color: #fed7aa;">팀 커뮤니케이션</span>
+            <span class="badge" style="background: rgba(251,146,60,0.15); color: #fed7aa;">위기 대응</span>
+          </div>
+        </div>
+
+        <!-- 스킬 카드 3: 바이브코딩 -->
+        <div class="reveal glass-card rounded-2xl p-8" style="transition-delay: 0.2s;">
+          <div class="skill-icon" style="background: rgba(245,158,11,0.15); font-size: 1.6rem;">💻</div>
+          <h3 class="text-lg font-bold text-slate-100 mb-3">바이브코딩 자동화</h3>
+          <p class="text-slate-400 text-sm leading-relaxed mb-5">
+            AI 도구와 함께 반복 업무를 자동화하고 유용한 툴을 직접 만듭니다.
+            기술 지식보다 문제 해결 감각으로 코딩합니다.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge" style="background: rgba(245,158,11,0.15); color: #fcd34d;">Claude Code</span>
+            <span class="badge" style="background: rgba(245,158,11,0.15); color: #fcd34d;">자동화</span>
+            <span class="badge" style="background: rgba(245,158,11,0.15); color: #fcd34d;">웹 개발</span>
+            <span class="badge" style="background: rgba(245,158,11,0.15); color: #fcd34d;">AI 활용</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       PROJECTS SECTION
+       ============================ -->
+  <section id="projects" class="py-24 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal section-label">
+        <span>03. Projects</span>
+      </div>
+      <h2 class="reveal text-3xl sm:text-4xl font-bold text-slate-100 mb-4">
+        직접 만든 것들
+      </h2>
+      <p class="reveal text-slate-400 mb-8 max-w-lg">
+        방송 현장에서 필요했던 것들, 코딩으로 해결한 것들을 모았습니다.
+      </p>
+
+      <!-- 필터 탭 -->
+      <div class="reveal flex flex-wrap gap-2 mb-10">
+        <button class="filter-tab active" data-filter="all">전체</button>
+        <button class="filter-tab" data-filter="broadcast">방송</button>
+        <button class="filter-tab" data-filter="coding">코딩</button>
+      </div>
+
+      <!-- 프로젝트 카드 그리드 -->
+      <div id="projects-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- 프로젝트 1 -->
+        <div class="reveal project-card glass-card rounded-2xl overflow-hidden" data-category="coding">
+          <div class="project-thumb relative h-48 cursor-pointer"
+               style="background: linear-gradient(135deg, rgba(249,115,22,0.3), rgba(251,146,60,0.3));">
+            <div class="absolute inset-0 flex items-center justify-center text-5xl">🌐</div>
+            <div class="thumb-overlay absolute inset-0 flex items-center justify-center opacity-0"
+                 style="background: rgba(13,13,13,0.7);">
+              <span class="text-white font-semibold text-sm">자세히 보기 →</span>
+            </div>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="badge" style="background: rgba(245,158,11,0.15); color: #fcd34d;">코딩</span>
+            </div>
+            <h3 class="font-bold text-slate-100 text-lg mb-2">프로필 웹사이트</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Tailwind CSS와 바이브코딩으로 제작한 개인 포트폴리오 사이트.
+              단일 HTML 파일로 모든 기능을 구현했습니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 프로젝트 2 -->
+        <div class="reveal project-card glass-card rounded-2xl overflow-hidden" data-category="broadcast" style="transition-delay: 0.1s;">
+          <div class="project-thumb relative h-48 cursor-pointer"
+               style="background: linear-gradient(135deg, rgba(251,146,60,0.3), rgba(249,115,22,0.3));">
+            <div class="absolute inset-0 flex items-center justify-center text-5xl">📡</div>
+            <div class="thumb-overlay absolute inset-0 flex items-center justify-center opacity-0"
+                 style="background: rgba(13,13,13,0.7);">
+              <span class="text-white font-semibold text-sm">자세히 보기 →</span>
+            </div>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="badge" style="background: rgba(249,115,22,0.15); color: #fdba74;">방송</span>
+            </div>
+            <h3 class="font-bold text-slate-100 text-lg mb-2">생방송 운영 자동화 툴</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              반복적인 방송 준비 체크리스트를 자동화한 내부 도구.
+              오류 발생률을 크게 줄였습니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 프로젝트 3 -->
+        <div class="reveal project-card glass-card rounded-2xl overflow-hidden" data-category="coding" style="transition-delay: 0.2s;">
+          <div class="project-thumb relative h-48 cursor-pointer"
+               style="background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(251,146,60,0.3));">
+            <div class="absolute inset-0 flex items-center justify-center text-5xl">⚡</div>
+            <div class="thumb-overlay absolute inset-0 flex items-center justify-center opacity-0"
+                 style="background: rgba(13,13,13,0.7);">
+              <span class="text-white font-semibold text-sm">자세히 보기 →</span>
+            </div>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="badge" style="background: rgba(245,158,11,0.15); color: #fcd34d;">코딩</span>
+            </div>
+            <h3 class="font-bold text-slate-100 text-lg mb-2">AI 워크플로우 자동화</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Claude API를 활용해 방송 콘텐츠 기획 초안 생성을 자동화.
+              아이디어에서 브리프까지 시간을 단축했습니다.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       CONTACT SECTION
+       ============================ -->
+  <section id="contact" class="py-24 px-6" style="background: rgba(17,17,17,0.5);">
+    <div class="max-w-3xl mx-auto text-center">
+      <div class="reveal section-label justify-center" style="max-width: fit-content; margin: 0 auto 12px;">
+        <span>04. Contact</span>
+      </div>
+      <h2 class="reveal text-3xl sm:text-4xl font-bold text-slate-100 mb-4">
+        함께 만들어봐요
+      </h2>
+      <p class="reveal text-slate-400 text-lg mb-12 max-w-xl mx-auto leading-relaxed">
+        방송 프로젝트, 바이브코딩 협업, 혹은 그냥 안녕이라도—
+        언제든 연락 주세요.
+      </p>
+
+      <!-- 이메일 버튼 -->
+      <div class="reveal flex flex-col sm:flex-row gap-4 justify-center items-center">
+        <a href="mailto:your@email.com" class="btn-primary text-base py-4 px-8">
+          ✉️ &nbsp;이메일 보내기
+        </a>
+        <button id="copy-email-btn" class="btn-outline text-base py-4 px-8">
+          📋 &nbsp;이메일 복사
+        </button>
+      </div>
+
+      <!-- 복사 확인 메시지 -->
+      <div id="copy-confirm" class="hidden mt-6 text-sm font-medium animate-pulse" style="color: #fdba74;">
+        ✅ 이메일이 클립보드에 복사되었습니다!
+      </div>
+
+      <!-- 소셜 링크 (플레이스홀더) -->
+      <div class="reveal mt-16 flex justify-center gap-6">
+        <a href="#" class="text-slate-600 hover:text-orange-400 transition-colors text-sm font-medium">GitHub</a>
+        <span class="text-slate-700">·</span>
+        <a href="#" class="text-slate-600 hover:text-orange-400 transition-colors text-sm font-medium">YouTube</a>
+        <span class="text-slate-700">·</span>
+        <a href="#" class="text-slate-600 hover:text-orange-400 transition-colors text-sm font-medium">Instagram</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       FOOTER
+       ============================ -->
+  <footer class="py-8 px-6 border-t border-[#1e1e1e]">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-slate-600 text-sm">
+        © 2026 최현우. Crafted with ☕ &amp; Claude Code.
+      </p>
+      <button id="back-to-top"
+              class="text-slate-600 hover:text-orange-400 transition-colors text-sm font-medium flex items-center gap-2">
+        맨 위로
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 11V3M3 7l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ============================
+       JAVASCRIPT
+       ============================ -->
+  <script>
+    // ─── 1. 타이프라이터 ───────────────────────────────────
+    const typewriterEl = document.getElementById('typewriter');
+    const sentences = [
+      '방송 현장의 긴장감을 코드로 번역하는 사람.',
+      '8년간 수백 번의 생방송을 지휘했습니다.',
+      '이제는 AI와 함께 더 빠르게 만들어냅니다.',
+    ];
+    let sIdx = 0, cIdx = 0, isDeleting = false;
+
+    function typeWriter() {
+      const current = sentences[sIdx];
+      if (!isDeleting) {
+        typewriterEl.textContent = current.slice(0, ++cIdx);
+        if (cIdx === current.length) {
+          isDeleting = true;
+          setTimeout(typeWriter, 2200);
+          return;
+        }
+      } else {
+        typewriterEl.textContent = current.slice(0, --cIdx);
+        if (cIdx === 0) {
+          isDeleting = false;
+          sIdx = (sIdx + 1) % sentences.length;
+        }
+      }
+      setTimeout(typeWriter, isDeleting ? 35 : 60);
+    }
+    typeWriter();
+
+    // ─── 2. 스크롤 리빌 (IntersectionObserver) ────────────
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    // ─── 3. Nav 스크롤 배경 ────────────────────────────────
+    const navbar = document.getElementById('navbar');
+    function updateNav() {
+      if (window.scrollY > 80) {
+        navbar.style.background = 'rgba(13,13,13,0.85)';
+        navbar.style.backdropFilter = 'blur(16px)';
+        navbar.style.borderBottom = '1px solid rgba(30,30,30,0.8)';
+      } else {
+        navbar.style.background = 'rgba(13,13,13,0.4)';
+        navbar.style.backdropFilter = 'blur(8px)';
+        navbar.style.borderBottom = 'none';
+      }
+    }
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+
+    // ─── 4. 모바일 메뉴 토글 ──────────────────────────────
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerLines = hamburger.querySelectorAll('.hamburger-line');
+    let menuOpen = false;
+
+    hamburger.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('hidden', !menuOpen);
+      // 햄버거 → X 변환
+      if (menuOpen) {
+        hamburgerLines[0].style.transform = 'translateY(8px) rotate(45deg)';
+        hamburgerLines[1].style.opacity = '0';
+        hamburgerLines[2].style.transform = 'translateY(-8px) rotate(-45deg)';
+      } else {
+        hamburgerLines[0].style.transform = '';
+        hamburgerLines[1].style.opacity = '';
+        hamburgerLines[2].style.transform = '';
+      }
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        menuOpen = false;
+        mobileMenu.classList.add('hidden');
+        hamburgerLines[0].style.transform = '';
+        hamburgerLines[1].style.opacity = '';
+        hamburgerLines[2].style.transform = '';
+      });
+    });
+
+    // ─── 5. 프로젝트 필터 ─────────────────────────────────
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const projectCards = document.querySelectorAll('.project-card');
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        filterTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        const filter = tab.dataset.filter;
+        projectCards.forEach(card => {
+          const match = filter === 'all' || card.dataset.category === filter;
+          card.style.display = match ? '' : 'none';
+        });
+      });
+    });
+
+    // ─── 6. 클립보드 복사 ─────────────────────────────────
+    const email = 'your@email.com'; // ← 실제 이메일로 교체
+    const copyBtn = document.getElementById('copy-email-btn');
+    const copyConfirm = document.getElementById('copy-confirm');
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+        copyConfirm.classList.remove('hidden');
+        copyBtn.textContent = '✅  복사됨!';
+        setTimeout(() => {
+          copyConfirm.classList.add('hidden');
+          copyBtn.innerHTML = '📋 &nbsp;이메일 복사';
+        }, 2000);
+      } catch {
+        // 폴백: textarea 방식
+        const ta = document.createElement('textarea');
+        ta.value = email;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        copyConfirm.classList.remove('hidden');
+        copyBtn.textContent = '✅  복사됨!';
+        setTimeout(() => {
+          copyConfirm.classList.add('hidden');
+          copyBtn.innerHTML = '📋 &nbsp;이메일 복사';
+        }, 2000);
+      }
+    });
+
+    // ─── 7. 맨 위로 ───────────────────────────────────────
+    document.getElementById('back-to-top').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ─── 8. 활성 Nav 링크 ─────────────────────────────────
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { threshold: 0.4 });
+
+    sections.forEach(s => sectionObserver.observe(s));
+  </script>
+
+</body>
+</html>
